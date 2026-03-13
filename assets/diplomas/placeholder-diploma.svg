@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Diploma placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b1b1d"/>
+      <stop offset="100%" stop-color="#24262b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect x="56" y="56" width="1088" height="788" rx="18" fill="none" stroke="#8ab4f8" stroke-opacity="0.55" stroke-dasharray="16 12" stroke-width="4"/>
+  <text x="600" y="420" text-anchor="middle" fill="#f3f3f3" font-family="Arial, sans-serif" font-size="54">Add Diploma Image</text>
+  <text x="600" y="490" text-anchor="middle" fill="#b3b3b3" font-family="Arial, sans-serif" font-size="34">assets/diplomas/your-file.png</text>
+</svg>
