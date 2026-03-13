@@ -154,6 +154,10 @@ a:hover {
     margin-bottom: 34px;
 }
 
+.about-section {
+    margin-bottom: 22px;
+}
+
 .section-block h1,
 .section-block h2 {
     font-weight: 500;
@@ -611,6 +615,7 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 8px;
+    margin-top: 34px;
 }
 
 .about-platform-icon {
@@ -661,6 +666,7 @@ a:hover {
 
     .about-platform-icons {
         justify-content: center;
+        margin-top: 12px;
     }
 
     .about-flow h1 {
