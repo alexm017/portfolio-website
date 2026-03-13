@@ -30,6 +30,15 @@ $aboutInitials = owner_initials((string) $siteOwner['name']);
                 <a class="about-platform-icon" href="<?= e($siteOwner['contact']['hackthebox']); ?>" target="_blank" rel="noopener noreferrer" aria-label="Hack The Box profile">
                     <img src="assets/icons/hackthebox.svg" alt="">
                 </a>
+                <a class="about-platform-icon" href="<?= e($siteOwner['contact']['linkedin']); ?>" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+                    <img src="assets/icons/linkedin.svg" alt="">
+                </a>
+                <a class="about-platform-icon" href="<?= e($siteOwner['contact']['discord_url']); ?>" target="_blank" rel="noopener noreferrer" aria-label="Discord profile">
+                    <img src="assets/icons/discord.svg" alt="">
+                </a>
+                <a class="about-platform-icon" href="<?= e($siteOwner['contact']['x']); ?>" target="_blank" rel="noopener noreferrer" aria-label="X profile">
+                    <img src="assets/icons/x.svg" alt="">
+                </a>
             </div>
         </div>
         <h1>About Me</h1>
@@ -52,7 +61,6 @@ $aboutInitials = owner_initials((string) $siteOwner['name']);
 <section class="section-block">
     <h1>Contact</h1>
     <ul class="plain-list compact">
-        <li>Discord: <?= e($siteOwner['contact']['discord']); ?></li>
         <li>Email: <a href="mailto:<?= e($siteOwner['contact']['email']); ?>"><?= e($siteOwner['contact']['email']); ?></a></li>
     </ul>
 </section>

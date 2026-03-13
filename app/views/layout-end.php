@@ -2,7 +2,7 @@
     </div>
 
     <footer class="site-footer">
-        <p><?= date('Y'); ?> &copy; <?= e($siteOwner['name']); ?></p>
+        <p>2026 &copy; AlexM</p>
     </footer>
 
     <script src="assets/js/site.js"></script>

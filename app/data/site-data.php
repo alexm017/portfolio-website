@@ -15,10 +15,13 @@ $siteOwner = [
     ],
     'contact' => [
         'email' => 'contact@alexm.sh',
-        'discord' => 'alexo.01',
+        'discord' => 'alexm017',
+        'discord_url' => 'https://discord.com/users/@alexm017',
         'github' => 'https://github.com/alexm017',
         'tryhackme' => 'https://tryhackme.com/p/xAlexRo',
         'hackthebox' => 'https://app.hackthebox.com/users/534519',
+        'linkedin' => 'https://www.linkedin.com/in/alexm017/',
+        'x' => 'https://x.com/alexm017_',
     ],
     'education' => 'High-school student (Romania)',
 ];
