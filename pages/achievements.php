@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 $currentPage = 'achievements';
-$pageTitle = 'Achievements | Cybersecurity Portfolio';
+$pageTitle = 'Achievements | Portfolio';
 require_once __DIR__ . '/../app/views/layout-start.php';
 ?>
 <div class="achievements-page">
@@ -27,7 +27,15 @@ require_once __DIR__ . '/../app/views/layout-start.php';
             <h2 class="timeline-year"><?= e($year); ?></h2>
             <ul class="plain-list compact timeline-list">
                 <?php foreach ($items as $entry): ?>
-                    <li><?= link_certifications($entry, $timelineLinks); ?></li>
+                    <?php
+                    $entryText = (string) $entry;
+                    $entryNoEmoji = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $entryText);
+                    if (!is_string($entryNoEmoji)) {
+                        $entryNoEmoji = $entryText;
+                    }
+                    $entryNoEmoji = preg_replace('/\s{2,}/', ' ', trim($entryNoEmoji)) ?? trim($entryNoEmoji);
+                    ?>
+                    <li><?= link_certifications($entryNoEmoji, $timelineLinks); ?></li>
                 <?php endforeach; ?>
             </ul>
         <?php endforeach; ?>

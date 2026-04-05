@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../data/site-data.php';
+require_once __DIR__ . '/content-store.php';
+
+[$siteOwner, $projects, $writeups] = content_store_apply($siteOwner, $projects, $writeups);
 
 function e(mixed $value): string
 {
@@ -31,7 +34,7 @@ function owner_initials(string $name): string
 
 function page_title(string $sectionTitle): string
 {
-    return $sectionTitle . ' | Cybersecurity Portfolio';
+    return $sectionTitle . ' | Portfolio';
 }
 
 function nav_class(string $itemKey, string $currentPage): string
@@ -44,6 +47,52 @@ function find_writeup_by_slug(array $writeups, string $slug): ?array
     foreach ($writeups as $writeup) {
         if (($writeup['slug'] ?? '') === $slug) {
             return $writeup;
+        }
+    }
+
+    return null;
+}
+
+function slugify(string $value): string
+{
+    $value = strtolower(trim($value));
+    $value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
+    $value = trim($value, '-');
+
+    return $value !== '' ? $value : 'project';
+}
+
+function project_slug(array $project): string
+{
+    $explicitSlug = trim((string) ($project['slug'] ?? ''));
+    if ($explicitSlug !== '') {
+        return slugify($explicitSlug);
+    }
+
+    return slugify((string) ($project['name'] ?? ''));
+}
+
+function find_project_by_slug(array $projects, string $slug): ?array
+{
+    $slug = slugify($slug);
+    foreach ($projects as $project) {
+        $primarySlug = project_slug($project);
+        if ($primarySlug === $slug) {
+            return $project;
+        }
+
+        $legacySlugs = is_array($project['legacy_slugs'] ?? null) ? $project['legacy_slugs'] : [];
+        foreach ($legacySlugs as $legacySlug) {
+            if (slugify((string) $legacySlug) === $slug) {
+                return $project;
+            }
+        }
+
+        // Backward compatibility for routes generated from a project name
+        // before an explicit slug was introduced.
+        $nameSlug = slugify((string) ($project['name'] ?? ''));
+        if ($nameSlug === $slug && $nameSlug !== $primarySlug) {
+            return $project;
         }
     }
 

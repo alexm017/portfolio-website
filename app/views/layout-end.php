@@ -5,6 +5,6 @@
         <p>2026 &copy; AlexM</p>
     </footer>
 
-    <script src="assets/js/site.js"></script>
+    <script src="/assets/js/site.js"></script>
 </body>
 </html>

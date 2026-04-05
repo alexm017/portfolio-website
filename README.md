@@ -30,3 +30,4 @@ Then open:
 - Replace placeholder contact values in `app/data/site-data.php`.
 - Profile picture is loaded from `assets/images/profile-picture.png`.
 - Apache clean routes are configured in `.htaccess` (e.g. `/about`, `/achievements`, `/writeups/<slug>`).
+- Project articles are available at `/projects/<slug>` (title links open internal project pages).

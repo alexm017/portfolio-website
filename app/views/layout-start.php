@@ -8,6 +8,8 @@ $pageTitle = $pageTitle ?? page_title('Home');
 $initials = owner_initials($siteOwner['name']);
 $profileImage = (string) ($siteOwner['profile_image'] ?? '');
 $hasProfileImage = $profileImage !== '' && file_exists(__DIR__ . '/../../' . $profileImage);
+$siteCssPath = __DIR__ . '/../../assets/css/site.css';
+$siteCssVersion = is_file($siteCssPath) ? (string) filemtime($siteCssPath) : '1';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,16 +18,20 @@ $hasProfileImage = $profileImage !== '' && file_exists(__DIR__ . '/../../' . $pr
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Personal cybersecurity website with writeups, achievements, and engineering projects.">
     <meta name="theme-color" content="#121212">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title><?= e($pageTitle); ?></title>
-    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="icon" type="image/x-icon" href="/assets/images/profile-picture.ico">
+    <link rel="stylesheet" href="/assets/css/site.css?v=<?= e($siteCssVersion); ?>">
 </head>
-<body>
+<body class="page-<?= e($currentPage); ?>">
     <header class="site-navbar">
         <div class="navbar-inner">
             <a class="navbar-brand" href="/">
                 <span class="navbar-avatar" aria-hidden="<?= $hasProfileImage ? 'false' : 'true'; ?>">
                     <?php if ($hasProfileImage): ?>
-                        <img src="<?= e($profileImage); ?>" alt="<?= e($siteOwner['name']); ?> profile picture">
+                        <img src="<?= e('/' . ltrim($profileImage, '/')); ?>" alt="<?= e($siteOwner['name']); ?> profile picture">
                     <?php else: ?>
                         <?= e($initials); ?>
                     <?php endif; ?>

@@ -75,7 +75,7 @@ function diploma_pdf_preview_image(string $relativePdfPath): string
 }
 
 $currentPage = 'competitions-diplomas';
-$pageTitle = 'Competition Diplomas | Cybersecurity Portfolio';
+$pageTitle = 'Competition Diplomas | Portfolio';
 require_once __DIR__ . '/../app/views/layout-start.php';
 $projectRoot = dirname(__DIR__);
 ?>
@@ -99,8 +99,10 @@ $projectRoot = dirname(__DIR__);
             $cardTarget = $hasDiplomaPdf ? $diplomaPdf : ($proofUrl !== '' ? $proofUrl : '#');
             $openInNewTab = !$hasDiplomaPdf;
             $cardImageClass = 'diploma-card-media';
-            if ($hasPdfPreviewImage) {
+            if ($hasDiplomaImage || $hasPdfPreviewImage) {
                 $cardImageClass .= ' diploma-pdf-preview-image';
+            }
+            if ($hasPdfPreviewImage) {
                 if ($diplomaRotation === 'ccw') {
                     $cardImageClass .= ' diploma-pdf-preview-ccw';
                 }

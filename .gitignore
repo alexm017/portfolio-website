@@ -1,0 +1,15 @@
+# Local secrets and admin overrides
+app/data/admin-config.php
+
+# Runtime/session/cache data
+tmp/
+
+# Environment files (local only)
+.env
+.env.*
+!.env.example
+
+# Common local/editor/system noise
+.DS_Store
+Thumbs.db
+*.log
