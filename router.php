@@ -33,7 +33,7 @@ if (isset($legacyRoutes[$uri])) {
     exit;
 }
 
-if (preg_match('#^/(?:pages|app)(?:/|$)#', $uri) === 1) {
+if (preg_match('#^/(?:pages|app|tmp)(?:/|$)#', $uri) === 1) {
     http_response_code(404);
     echo '404 Not Found';
     exit;

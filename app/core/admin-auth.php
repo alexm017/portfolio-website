@@ -1,8 +1,53 @@
 <?php
 declare(strict_types=1);
 
-const ADMIN_DEFAULT_ROUTE = '/vault-7f3c-admin';
-const ADMIN_DEFAULT_HASH = '$2y$10$nqQsk2nyiHZhGS/Luccgr.1zIgReYcNagVdikr2TxGqaXSP39u5Ki';
+const ADMIN_DEFAULT_ROUTE = '/dashboard';
+const ADMIN_HASH_PLACEHOLDER = '<REDACTED>';
+const ADMIN_LOGIN_ATTEMPT_LIMIT = 6;
+const ADMIN_LOGIN_LOCKOUT_SECONDS = 900;
+const ADMIN_LOGIN_FAILURE_DELAY_MICROSECONDS = 600000;
+
+function admin_is_local_request(): bool
+{
+    $remoteAddr = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+
+    return $remoteAddr === '127.0.0.1' || $remoteAddr === '::1';
+}
+
+function admin_is_https_request(): bool
+{
+    $https = strtolower(trim((string) ($_SERVER['HTTPS'] ?? '')));
+    if ($https !== '' && $https !== 'off') {
+        return true;
+    }
+
+    if ((string) ($_SERVER['SERVER_PORT'] ?? '') === '443') {
+        return true;
+    }
+
+    $forwardedProto = strtolower(trim((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')));
+
+    return $forwardedProto === 'https';
+}
+
+function admin_current_host(): string
+{
+    $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $host = preg_replace('/[^a-zA-Z0-9\.\-:\[\]]/', '', $host) ?? '';
+
+    return $host !== '' ? $host : 'localhost';
+}
+
+function admin_require_secure_transport(): void
+{
+    if (admin_is_local_request() || admin_is_https_request()) {
+        return;
+    }
+
+    $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? admin_dashboard_path());
+    header('Location: https://' . admin_current_host() . $requestUri, true, 301);
+    exit;
+}
 
 function admin_config(): array
 {
@@ -13,7 +58,7 @@ function admin_config(): array
 
     $config = [
         'route' => ADMIN_DEFAULT_ROUTE,
-        'password_hash' => ADMIN_DEFAULT_HASH,
+        'password_hash' => ADMIN_HASH_PLACEHOLDER,
     ];
 
     $configFile = __DIR__ . '/../data/admin-config.php';
@@ -57,9 +102,92 @@ function admin_password_hash(): string
     return (string) admin_config()['password_hash'];
 }
 
+function admin_password_hash_is_configured(): bool
+{
+    $hash = admin_password_hash();
+    if ($hash === '' || $hash === ADMIN_HASH_PLACEHOLDER) {
+        return false;
+    }
+
+    $info = password_get_info($hash);
+
+    return isset($info['algo']) && (int) $info['algo'] !== 0;
+}
+
 function admin_using_default_password(): bool
 {
-    return hash_equals(ADMIN_DEFAULT_HASH, admin_password_hash());
+    return !admin_password_hash_is_configured();
+}
+
+function admin_session_fingerprint(): string
+{
+    $userAgent = trim((string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown-user-agent'));
+
+    return hash('sha256', $userAgent);
+}
+
+function admin_session_fingerprint_is_valid(): bool
+{
+    if (empty($_SESSION['admin_session_fp']) || !is_string($_SESSION['admin_session_fp'])) {
+        return false;
+    }
+
+    return hash_equals($_SESSION['admin_session_fp'], admin_session_fingerprint());
+}
+
+function admin_login_is_locked_out(): bool
+{
+    admin_start_session();
+
+    $attempts = (int) ($_SESSION['admin_login_attempts'] ?? 0);
+    $windowStart = (int) ($_SESSION['admin_login_window_start'] ?? 0);
+    if ($attempts <= 0 || $windowStart <= 0) {
+        return false;
+    }
+
+    if ((time() - $windowStart) > ADMIN_LOGIN_LOCKOUT_SECONDS) {
+        unset($_SESSION['admin_login_attempts'], $_SESSION['admin_login_window_start']);
+
+        return false;
+    }
+
+    return $attempts >= ADMIN_LOGIN_ATTEMPT_LIMIT;
+}
+
+function admin_login_retry_after_seconds(): int
+{
+    admin_start_session();
+
+    if (!admin_login_is_locked_out()) {
+        return 0;
+    }
+
+    $windowStart = (int) ($_SESSION['admin_login_window_start'] ?? 0);
+    $elapsed = max(0, time() - $windowStart);
+
+    return max(0, ADMIN_LOGIN_LOCKOUT_SECONDS - $elapsed);
+}
+
+function admin_register_failed_login(): void
+{
+    admin_start_session();
+
+    $now = time();
+    $attempts = (int) ($_SESSION['admin_login_attempts'] ?? 0);
+    $windowStart = (int) ($_SESSION['admin_login_window_start'] ?? 0);
+
+    if ($windowStart <= 0 || ($now - $windowStart) > ADMIN_LOGIN_LOCKOUT_SECONDS) {
+        $attempts = 0;
+        $windowStart = $now;
+    }
+
+    $_SESSION['admin_login_attempts'] = $attempts + 1;
+    $_SESSION['admin_login_window_start'] = $windowStart;
+}
+
+function admin_clear_failed_login_state(): void
+{
+    unset($_SESSION['admin_login_attempts'], $_SESSION['admin_login_window_start']);
 }
 
 function admin_start_session(): void
@@ -76,11 +204,18 @@ function admin_start_session(): void
         ini_set('session.save_path', $sessionDir);
     }
 
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    ini_set('session.cookie_httponly', '1');
+
+    $secureCookie = admin_is_https_request() && !admin_is_local_request();
+
     session_name('portfolio_admin');
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
-        'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'secure' => $secureCookie,
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
@@ -91,17 +226,47 @@ function admin_is_authenticated(): bool
 {
     admin_start_session();
 
-    return !empty($_SESSION['admin_authenticated']);
+    if (empty($_SESSION['admin_authenticated'])) {
+        return false;
+    }
+
+    if (!admin_session_fingerprint_is_valid()) {
+        admin_logout();
+
+        return false;
+    }
+
+    return true;
 }
 
 function admin_login(string $password): bool
 {
     admin_start_session();
-    if (!password_verify($password, admin_password_hash())) {
+
+    if (admin_login_is_locked_out()) {
+        usleep(ADMIN_LOGIN_FAILURE_DELAY_MICROSECONDS);
         return false;
     }
 
+    if (!admin_password_hash_is_configured()) {
+        usleep(ADMIN_LOGIN_FAILURE_DELAY_MICROSECONDS);
+        return false;
+    }
+
+    if (!password_verify($password, admin_password_hash())) {
+        admin_register_failed_login();
+        usleep(ADMIN_LOGIN_FAILURE_DELAY_MICROSECONDS);
+        return false;
+    }
+
+    admin_clear_failed_login_state();
     $_SESSION['admin_authenticated'] = true;
+    $_SESSION['admin_session_fp'] = admin_session_fingerprint();
+    try {
+        $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+    } catch (Throwable) {
+        unset($_SESSION['admin_csrf']);
+    }
     session_regenerate_id(true);
 
     return true;

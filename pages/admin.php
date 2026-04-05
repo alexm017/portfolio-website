@@ -115,7 +115,12 @@ function admin_page_writeup_slug_exists_except(array $writeups, string $slug, in
     return false;
 }
 
+admin_require_secure_transport();
 admin_start_session();
+
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Referrer-Policy: no-referrer');
 
 $adminRoute = admin_dashboard_path();
 $currentPage = 'admin';
@@ -144,6 +149,11 @@ if (!admin_is_authenticated()) {
         $csrfToken = trim((string) ($_POST['csrf_token'] ?? ''));
         if (!admin_verify_csrf($csrfToken)) {
             $errorMessage = 'Invalid session token. Refresh and try again.';
+        } elseif (!admin_password_hash_is_configured()) {
+            $errorMessage = 'Admin login is disabled until a valid password hash is configured.';
+        } elseif (admin_login_is_locked_out()) {
+            $retryAfter = admin_login_retry_after_seconds();
+            $errorMessage = 'Too many failed attempts. Try again in about ' . (string) $retryAfter . ' seconds.';
         } else {
             $password = (string) ($_POST['password'] ?? '');
             if (admin_login($password)) {
@@ -157,7 +167,7 @@ if (!admin_is_authenticated()) {
     ?>
     <section class="section-block admin-login">
         <h1>Restricted Dashboard</h1>
-        <p class="admin-note">This is a hidden management route for content updates.</p>
+        <p class="admin-note">This management route is restricted to authenticated access.</p>
         <?php if ($statusMessage !== ''): ?>
             <p class="admin-status"><?= e($statusMessage); ?></p>
         <?php endif; ?>
@@ -165,7 +175,7 @@ if (!admin_is_authenticated()) {
             <p class="admin-error"><?= e($errorMessage); ?></p>
         <?php endif; ?>
         <?php if (admin_using_default_password()): ?>
-            <p class="admin-warning">Default password is still active. Change it in `app/data/admin-config.php`.</p>
+            <p class="admin-warning">Admin password hash is not configured. Set a valid hash in `app/data/admin-config.php` or `PORTFOLIO_ADMIN_PASSWORD_HASH`.</p>
         <?php endif; ?>
 
         <form class="admin-card admin-login-card" method="post" action="<?= e($adminRoute); ?>">
@@ -392,7 +402,7 @@ require_once __DIR__ . '/../app/views/layout-start.php';
         <p class="admin-error"><?= e($errorMessage); ?></p>
     <?php endif; ?>
     <?php if (admin_using_default_password()): ?>
-        <p class="admin-warning">Default password is still active. Change it in `app/data/admin-config.php`.</p>
+        <p class="admin-warning">Admin password hash is not configured. Set a valid hash in `app/data/admin-config.php` or `PORTFOLIO_ADMIN_PASSWORD_HASH`.</p>
     <?php endif; ?>
 
     <div class="admin-grid">

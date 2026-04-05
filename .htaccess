@@ -1,8 +1,8 @@
 RewriteEngine On
 RewriteBase /
 
-# Block direct access to internal app/page directories.
-RewriteRule ^(?:app|pages)(?:/|$) - [F,L]
+# Block direct access to internal directories.
+RewriteRule ^(?:app|pages|tmp)(?:/|$) - [F,L]
 
 # Serve real files and directories directly.
 RewriteCond %{REQUEST_FILENAME} -f [OR]
