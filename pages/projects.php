@@ -226,6 +226,18 @@ require_once __DIR__ . '/../app/views/layout-start.php';
                 if ($projectSummary === '') {
                     $projectSummary = trim((string) ($project['domain'] ?? ''));
                 }
+                $projectStackRaw = is_array($project['stack'] ?? null) ? $project['stack'] : [];
+                $projectStack = [];
+                foreach ($projectStackRaw as $stackItem) {
+                    $stackText = trim((string) $stackItem);
+                    if ($stackText === '') {
+                        continue;
+                    }
+                    $projectStack[] = $stackText;
+                    if (count($projectStack) >= 6) {
+                        break;
+                    }
+                }
                 $projectDate = trim((string) ($project['date'] ?? ''));
                 $projectYear = $projectDate;
                 if (preg_match('/\b\d{4}\b/', $projectDate, $yearMatch) === 1) {
@@ -260,6 +272,13 @@ require_once __DIR__ . '/../app/views/layout-start.php';
                                 <span class="project-title-date"><?= e($projectListDate); ?></span>
                             <?php endif; ?>
                         </h2>
+                        <?php if ($projectStack !== []): ?>
+                            <ul class="project-list-tech" role="list">
+                                <?php foreach ($projectStack as $stackItem): ?>
+                                    <li><?= e($stackItem); ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
                         <?php if ($projectSummary !== ''): ?>
                             <p class="entry-summary project-description"><?= e($projectSummary); ?></p>
                         <?php endif; ?>

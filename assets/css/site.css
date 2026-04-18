@@ -8,7 +8,7 @@
     --accent: #8ab4f8;
     --accent-soft: rgba(138, 180, 248, 0.12);
     --accent-strong: #a9c7ff;
-    --display-font: "Space Grotesk", "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    --display-font: "Space Grotesk", "Segoe UI", sans-serif;
 }
 
 * {
@@ -31,7 +31,7 @@ body {
     display: flex;
     flex-direction: column;
     color: var(--foreground);
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
     line-height: 1.66;
     background:
         radial-gradient(1200px 420px at 100% -220px, rgba(42, 86, 136, 0.25) 0%, rgba(42, 86, 136, 0) 65%),
@@ -109,6 +109,38 @@ a:hover {
     font-weight: 500;
     letter-spacing: 0.01em;
     color: #ffffff;
+}
+
+.mobile-nav-toggle {
+    display: none;
+}
+
+.mobile-nav-toggle button {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--foreground);
+    border-radius: 8px;
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.mobile-nav-toggle button:hover {
+    border-color: #ffffff;
+}
+
+.mobile-nav-toggle button span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
 }
 
 .layout-shell {
@@ -232,7 +264,7 @@ body.page-writeups .layout-shell {
     flex: 0 0 168px;
     color: var(--muted-foreground);
     font-size: 0.93rem;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .entry-date-kind {
@@ -284,7 +316,7 @@ body.page-writeups .layout-shell {
     margin: 0;
     color: var(--muted-foreground);
     font-size: 0.86rem;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .back-link {
@@ -399,7 +431,7 @@ body.page-writeups .layout-shell {
     margin: 0 0 8px;
     color: var(--muted-foreground);
     font-size: 0.82rem;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
     min-height: 1.2em;
 }
 
@@ -483,7 +515,7 @@ body.page-writeups .layout-shell {
     font-size: 1.58rem;
     line-height: 1.2;
     letter-spacing: 0;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
     font-weight: 500;
     color: var(--foreground);
 }
@@ -502,7 +534,7 @@ body.page-writeups .layout-shell {
     font-size: 0.86rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .project-list-summary {
@@ -597,20 +629,44 @@ body.page-writeups .layout-shell {
     font-size: 0.86rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .project-card-domain {
     color: #a9b2c3;
     font-size: 0.84rem;
     line-height: 1.2;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .project-description {
     margin: 0 0 10px;
     color: #d8d8d8;
-    line-height: 1.7;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.project-list-tech {
+    margin: 7px 0 10px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.project-list-tech li {
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.03);
+    color: #d7d7d7;
+    font-size: 0.73rem;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: 0.01em;
 }
 
 .project-card-highlights {
@@ -655,7 +711,7 @@ body.page-writeups .layout-shell {
     color: #dedede;
     font-size: 0.79rem;
     line-height: 1.2;
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
 }
 
 .project-chip-list.is-muted li {
@@ -1082,7 +1138,7 @@ body.page-writeups .layout-shell {
     padding-top: 18px;
     text-align: center;
     color: var(--muted-foreground);
-    font-family: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    font-family: var(--display-font);
     font-size: 0.82rem;
 }
 
@@ -1128,52 +1184,67 @@ body.page-writeups .layout-shell {
 @media (max-width: 740px) {
     .navbar-inner {
         width: calc(100vw - 20px);
-        min-height: 58px;
+        min-height: 56px;
         padding: 6px 0;
-        flex-direction: row;
-        flex-wrap: nowrap;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 8px;
-    }
-
-    .main-nav {
-        order: 0;
-        margin-left: auto;
-        width: auto;
-        flex: 1 1 auto;
-        display: flex;
-        justify-content: flex-end;
-        min-width: 0;
+        position: relative;
     }
 
     .navbar-brand {
-        order: 0;
         width: auto;
         margin: 0;
         justify-content: flex-start;
         flex: 0 0 auto;
     }
 
+    .mobile-nav-toggle {
+        display: flex;
+        margin-left: auto;
+        align-items: center;
+    }
+
+    .main-nav {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 0;
+        width: min(260px, calc(100vw - 20px));
+        display: none;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(18, 18, 18, 0.98);
+        backdrop-filter: blur(8px);
+        padding: 8px 10px;
+        z-index: 50;
+    }
+
+    body.nav-open .main-nav {
+        display: block;
+    }
+
     .main-nav ul {
-        gap: 6px;
-        justify-content: flex-end;
+        gap: 4px;
+        justify-content: flex-start;
+        flex-direction: column;
+        align-items: flex-start;
         flex-wrap: nowrap;
     }
 
     .main-nav a {
-        font-size: 0.86rem;
-        line-height: 1.1;
-        padding: 5px 2px;
+        font-size: 0.92rem;
+        line-height: 1.2;
+        padding: 6px 2px;
         white-space: nowrap;
+        width: 100%;
     }
 
     .nav-label-full {
-        display: none;
+        display: inline;
     }
 
     .nav-label-short {
-        display: inline;
+        display: none;
     }
 
     .navbar-avatar {
@@ -1189,6 +1260,33 @@ body.page-writeups .layout-shell {
         width: calc(100vw - 24px);
         display: block;
         margin-top: 26px;
+    }
+
+    body {
+        line-height: 1.58;
+    }
+
+    .section-block h1 {
+        font-size: 1.42rem;
+        margin-bottom: 10px;
+    }
+
+    .section-block h2 {
+        font-size: 1.08rem;
+    }
+
+    .section-block p,
+    .entry-summary,
+    .plain-list li {
+        font-size: 0.95rem;
+    }
+
+    .timeline-year {
+        font-size: 1.42rem;
+    }
+
+    .projects-list-title {
+        font-size: 1.4rem;
     }
 
     .entry-row {
@@ -1238,6 +1336,16 @@ body.page-writeups .layout-shell {
         font-size: 0.75rem;
     }
 
+    .project-list-tech {
+        margin: 6px 0 8px;
+        gap: 5px;
+    }
+
+    .project-list-tech li {
+        font-size: 0.7rem;
+        padding: 3px 7px;
+    }
+
     .project-article-gif-space {
         min-height: 190px;
         margin-bottom: 24px;
@@ -1257,6 +1365,14 @@ body.page-writeups .layout-shell {
 
     .project-article-summary {
         margin-top: 14px;
+    }
+
+    .project-article-content {
+        margin-top: 40px;
+    }
+
+    .project-article-page h1.project-article-title {
+        font-size: 36px;
     }
 
     .project-gallery-grid {
@@ -1294,6 +1410,29 @@ body.page-writeups .layout-shell {
     }
 }
 
+@media (max-width: 520px) {
+    .main-nav a {
+        font-size: 0.88rem;
+        padding: 5px 2px;
+    }
+
+    .navbar-name {
+        font-size: 0.96rem;
+    }
+
+    .section-block h1 {
+        font-size: 1.34rem;
+    }
+
+    .section-block h2 {
+        font-size: 1rem;
+    }
+
+    .project-description {
+        font-size: 0.86rem;
+    }
+}
+
 .about-flow {
     margin-top: 8px;
 }
@@ -1306,13 +1445,13 @@ body.page-writeups .layout-shell {
 
 .about-flow .about-media {
     float: left;
-    width: 220px;
-    margin: 4px 24px 12px 0;
+    width: 190px;
+    margin: 4px 24px 10px 0;
 }
 
 .about-flow .about-photo {
-    width: 220px;
-    height: 220px;
+    width: 190px;
+    height: 190px;
     border-radius: 50%;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -1333,39 +1472,6 @@ body.page-writeups .layout-shell {
     display: block;
 }
 
-.about-platform-icons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 34px;
-}
-
-.about-platform-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface-soft);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-}
-
-.about-platform-icon img {
-    width: 18px;
-    height: 18px;
-    display: block;
-    opacity: 0.92;
-    filter: brightness(0) saturate(100%) invert(74%) sepia(11%) saturate(1538%) hue-rotate(184deg) brightness(102%) contrast(95%);
-}
-
-.about-platform-icon:hover {
-    background: rgba(138, 180, 248, 0.14);
-    border-color: rgba(138, 180, 248, 0.45);
-}
-
 .about-flow h1 {
     margin: 0 0 12px;
 }
@@ -1374,22 +1480,118 @@ body.page-writeups .layout-shell {
     margin: 8px 0;
 }
 
+.about-tagline {
+    margin: 0;
+    color: #aeb7c8;
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: 0.01em;
+}
+
+.about-platform-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0 0 12px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.about-platform-pill {
+    flex: 0 0 112px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    color: #dfe6f7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.about-platform-pill img {
+    width: 14px;
+    height: 14px;
+    display: block;
+    opacity: 0.92;
+    filter: brightness(0) saturate(100%) invert(91%) sepia(6%) saturate(590%) hue-rotate(186deg) brightness(98%) contrast(96%);
+}
+
+.about-platform-pill:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.about-platform-pill.about-platform-pill--linkedin:hover {
+    border-color: #0A66C2;
+    color: #8dc0ff;
+}
+
+.about-platform-pill.about-platform-pill--github:hover {
+    border-color: #c7c7c7;
+    color: #f2f2f2;
+}
+
+.about-platform-pill.about-platform-pill--discord:hover {
+    border-color: #5865F2;
+    color: #b3b9ff;
+}
+
+.about-platform-pill.about-platform-pill--tryhackme:hover {
+    border-color: #d13e43;
+    color: #e8edf9;
+}
+
+.about-platform-pill.about-platform-pill--x:hover {
+    border-color: #efefef;
+    color: #ffffff;
+}
+
 @media (max-width: 740px) {
     .about-flow .about-media {
         float: none;
-        width: 180px;
+        width: 160px;
         margin: 0 0 14px;
     }
 
     .about-flow .about-photo {
-        width: 180px;
-        height: 180px;
+        width: 160px;
+        height: 160px;
         margin: 0 0 9px;
     }
 
-    .about-platform-icons {
-        justify-content: center;
-        margin-top: 12px;
+    .about-tagline {
+        font-size: 0.9rem;
+        text-align: left;
+    }
+
+    .about-platform-pills {
+        margin: 2px 0 11px;
+        gap: 7px;
+    }
+
+    .about-platform-pill {
+        flex: 0 0 104px;
+        height: 32px;
+        font-size: 0.72rem;
+        gap: 6px;
+    }
+
+    .about-platform-pill img {
+        width: 13px;
+        height: 13px;
     }
 
     .about-flow h1 {

@@ -20,7 +20,7 @@ $siteCssVersion = is_file($siteCssPath) ? (string) filemtime($siteCssPath) : '1'
     <meta name="theme-color" content="#121212">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <title><?= e($pageTitle); ?></title>
     <link rel="icon" type="image/x-icon" href="/assets/images/profile-picture.ico">
     <link rel="stylesheet" href="/assets/css/site.css?v=<?= e($siteCssVersion); ?>">
@@ -39,7 +39,15 @@ $siteCssVersion = is_file($siteCssPath) ? (string) filemtime($siteCssPath) : '1'
                 <span class="navbar-name"><?= e($siteOwner['name']); ?></span>
             </a>
 
-            <nav class="main-nav" aria-label="Main navigation">
+            <div class="mobile-nav-toggle" id="mobile-nav-toggle">
+                <button type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <nav class="main-nav" id="sidebar" aria-label="Main navigation">
                 <ul>
                     <?php foreach ($navItems as $item): ?>
                         <?php
